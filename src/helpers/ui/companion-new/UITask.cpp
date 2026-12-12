@@ -929,19 +929,26 @@ public:
     } else if (_page == HomePage::CLOCK) {
       // --- Large clock display ---
       _clock_pm_pending = 0;
-      time_t now = (time_t)_rtc->getCurrentTime();
+      uint32_t raw_now = _rtc->getCurrentTime();
+      bool time_valid = raw_now >= 1735689600UL;   // 2025-01-01: below is an unset clock
+      time_t now = (time_t)raw_now;
       if (_node_prefs && _node_prefs->tz_offset != 0) {
         now += (time_t)_node_prefs->tz_offset * 3600;
       }
       struct tm timeinfo;
       localtime_r(&now, &timeinfo);
       char timeBuf[6];
-      strftime(timeBuf, sizeof(timeBuf), "%H:%M", &timeinfo);
+      if (time_valid) strftime(timeBuf, sizeof(timeBuf), "%H:%M", &timeinfo);
+      else snprintf(timeBuf, sizeof(timeBuf), "--:--");
       char sourceBuf[32];
-      snprintf(sourceBuf, sizeof(sourceBuf), "%s", the_mesh.getTimeSourceLabel());
-      if (the_mesh.getTimeSyncCount() > 0 && the_mesh.getTimeSource() == MyMesh::TIME_SOURCE_ADVERT) {
-        snprintf(sourceBuf, sizeof(sourceBuf), "%s %+lds",
-                 the_mesh.getTimeSourceLabel(), (long)the_mesh.getTimeLastAdjustment());
+      if (!time_valid) {
+        snprintf(sourceBuf, sizeof(sourceBuf), "%s", _TR("time not set", "время не выставлено"));
+      } else {
+        snprintf(sourceBuf, sizeof(sourceBuf), "%s", the_mesh.getTimeSourceLabel());
+        if (the_mesh.getTimeSyncCount() > 0 && the_mesh.getTimeSource() == MyMesh::TIME_SOURCE_ADVERT) {
+          snprintf(sourceBuf, sizeof(sourceBuf), "%s %+lds",
+                   the_mesh.getTimeSourceLabel(), (long)the_mesh.getTimeLastAdjustment());
+        }
       }
 #ifdef CYRILLIC_SUPPORT
       // Russian short date (native UTF-8 Cyrillic) — shared by e-ink, colour TFT and OLED.
@@ -951,6 +958,9 @@ public:
       display.setColor(UIColor::primary_txt);
       if (_task->isEinkDisplay()) {
         char dateBuf[32];
+        if (!time_valid) {
+          strcpy(dateBuf, "--/--/----");
+        } else {
 #ifdef CYRILLIC_SUPPORT
         if (uiIsLangRu()) {
           snprintf(dateBuf, sizeof(dateBuf), "%s %d %s",
@@ -961,6 +971,7 @@ public:
 #else
         strftime(dateBuf, sizeof(dateBuf), "%a %d %b", &timeinfo);
 #endif
+        }
         // date uses hdr_size for readability on wide displays; source shown at bottom
         int date_sz = hdr_size;
         int clock_sz = min(display.width() / 30, (display.height() - 22) / 8);
@@ -976,6 +987,9 @@ public:
         display.drawTextCentered(display.width() / 2, display.height() - 8, sourceBuf);
       } else if (_task->isColorTFTDisplay()) {
         char dateBuf[32];
+        if (!time_valid) {
+          strcpy(dateBuf, "--/--/----");
+        } else {
 #ifdef CYRILLIC_SUPPORT
         if (uiIsLangRu()) {
           snprintf(dateBuf, sizeof(dateBuf), "%s %d %s",
@@ -986,6 +1000,7 @@ public:
 #else
         strftime(dateBuf, sizeof(dateBuf), "%a %d %b", &timeinfo);
 #endif
+        }
         // T114 TFT 240×135, virtual canvas 128×64 (SCALE=1.875, Y_OFFSET=7).
         // setTextSize(3) activates glcdfont 6×8 renderer scaled via SCALE_X/Y — same
         // macros as all other primitives, so virtual positions match exactly:
@@ -1004,6 +1019,9 @@ public:
         display.drawTextCentered(display.width() / 2, content_y, timeBuf);
         display.setTextSize(1);
         char dateBuf[32];
+        if (!time_valid) {
+          strcpy(dateBuf, "--/--/----");
+        } else {
 #ifdef CYRILLIC_SUPPORT
         if (uiIsLangRu()) {
           snprintf(dateBuf, sizeof(dateBuf), "%s %d %s",
@@ -1014,6 +1032,7 @@ public:
 #else
         strftime(dateBuf, sizeof(dateBuf), "%a %d %b", &timeinfo);
 #endif
+        }
         display.drawTextCentered(display.width() / 2, content_y + 24 + 2, dateBuf);
         display.drawTextCentered(display.width() / 2, display.height() - 8, sourceBuf);
       }
@@ -1075,9 +1094,11 @@ public:
       display.setColor(UIColor::primary_txt);
       display.setTextSize(hdr_size);
       int y = content_y;
+      bool any_recent = false;
       for (int i = 0; i < visible_rows; i++) {
         auto a = &recent[i];
         if (a->name[0] == 0) continue;  // empty slot
+        any_recent = true;
         int secs = _rtc->getCurrentTime() - a->recv_timestamp;
         if (secs < 60) {
           sprintf(tmp, _TR("%ds", "%dс"), secs);
@@ -1094,6 +1115,12 @@ public:
         display.setCursor(display.width() - timestamp_width - 1, y);
         display.print(tmp);
         y += line_h;
+      }
+      if (!any_recent) {
+        display.setColor(UIColor::secondary_txt);
+        display.setTextSize(hdr_size);
+        display.drawTextCentered(display.width() / 2, content_y + line_h,
+                                 _TR("No adverts yet", "Нет недавних"));
       }
     } else if (_page == HomePage::RADIO) {
       display.setColor(UIColor::secondary_txt);
