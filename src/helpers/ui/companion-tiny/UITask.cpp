@@ -90,7 +90,7 @@ public:
   }
 };
 
-struct AdvertPath {
+struct TinyAdvertPath {
   char    name[32];
   uint32_t recv_timestamp;
 };
@@ -119,7 +119,7 @@ class HomeScreen : public UIScreen {
   uint8_t _page;
   bool _shutdown_init;
   int recent_next_idx;
-  AdvertPath recent[UI_RECENT_LIST_SIZE];
+  TinyAdvertPath recent[UI_RECENT_LIST_SIZE];
 
   CayenneLPP sensors_lpp;
   int sensors_nb = 0;
@@ -821,13 +821,13 @@ char UITask::handleLongPress(char c) {
   // when a user is most likely to be prodding a freshly powered node. Make the
   // same gesture the way back out, and say on screen that it happened -
   // otherwise the only symptom is a phone app that stopped working.
-  if (the_mesh.isCLIRescue()) {
-    the_mesh.exitCLIRescue();
+  if (static_cast<MyMesh*>(the_mesh)->isCLIRescue()) {
+    static_cast<MyMesh*>(the_mesh)->exitCLIRescue();
     showAlert("CLI Rescue OFF", 1500);
     return 0;
   }
   if (millis() - ui_started_at < 8000) {   // long press in first 8 seconds since startup -> CLI/rescue
-    the_mesh.enterCLIRescue();
+    static_cast<MyMesh*>(the_mesh)->enterCLIRescue();
     showAlert("CLI RESCUE", 2000);
     c = 0;   // consume event
   }

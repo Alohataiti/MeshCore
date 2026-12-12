@@ -99,6 +99,7 @@ class UITask : public AbstractUITask {
 
 public:
 
+  UITask(HeltecMeshPocketV2Board* board, DisplayDriver* display = NULL) : UITask(*board, display) {}
   UITask(HeltecMeshPocketV2Board& board, DisplayDriver* display = NULL) :
       AbstractUITask(&board), powerUi(board), _display(display), _sensors(NULL) {
     next_batt_chck = _next_refresh = 0;

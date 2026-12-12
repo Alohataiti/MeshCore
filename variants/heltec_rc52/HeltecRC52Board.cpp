@@ -46,9 +46,6 @@ void HeltecRC52Board::begin()
   pinMode(SENSOR_INT, INPUT);
 
 
-#ifdef NRF52_POWER_MANAGEMENT
-  checkBootVoltage(&power_config);
-#endif
   pinMode(P_LORA_TX_LED, OUTPUT);
   digitalWrite(P_LORA_TX_LED, LOW); // off by default, active high
 

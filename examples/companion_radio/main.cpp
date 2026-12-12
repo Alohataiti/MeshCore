@@ -199,7 +199,11 @@ MultiSerialInterface interface_manager;
 #include "PowerScreens.h"
 #ifdef DISPLAY_CLASS
   #include "UITask.h"
-  UITask ui_task(&board, &interface_manager);
+  #if defined(UI_COMPANION_ORIG) || defined(UI_COMPANION_TINY) || defined(UI_COMPANION_VARIANT)
+    UITask ui_task(&board, &display);
+  #else
+    UITask ui_task(&board, &interface_manager);
+  #endif
 #endif
 
 StdRNG fast_rng;
@@ -504,10 +508,11 @@ static void esp32_setupPower() {
 
   esp32_applyPowerMode(the_mesh.getNodePrefs()->power_mode);
 }
+#endif  // WITH_ESP32_POWER_SAVING
+
 #if defined(DISPLAY_CLASS) && defined(EINK_REFRESH_LOOP)
 static void loopDuringDisplayRefresh();
 #endif
-#endif  // WITH_ESP32_POWER_SAVING
 
 void setup() {
   board.feedWatchdog();   // a soft reset leaves a started watchdog running
@@ -741,7 +746,12 @@ void setup() {
 #endif
 
 #ifdef DISPLAY_CLASS
-  ui_task.begin(disp, &sensors, the_mesh.getNodePrefs());
+  #if defined(UI_COMPANION_ORIG) || defined(UI_COMPANION_TINY) || defined(UI_COMPANION_VARIANT)
+    ui_task.begin(disp, &sensors, the_mesh.getNodePrefs(), &interface_manager, &the_mesh,
+                  the_mesh.getBLEPin(), FIRMWARE_VERSION, FIRMWARE_BUILD_DATE);
+  #else
+    ui_task.begin(disp, &sensors, the_mesh.getNodePrefs());
+  #endif
   the_mesh.setListener(&ui_task);
 #ifdef EINK_REFRESH_LOOP
   if (disp != NULL) disp->setBusyHook(loopDuringDisplayRefresh);

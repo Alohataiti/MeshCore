@@ -27,6 +27,7 @@ protected:
   long renderCurrScreen() override;
 
 public:
+  UITask(HeltecMeshPocketV2Board* board, DisplayDriver* display) : UITask(*board, display) {}
   UITask(HeltecMeshPocketV2Board& board, DisplayDriver* display) : BaseUITask(&board, display), powerUi(board) {}
   void begin(NodePrefs* node_prefs, const char* build_date, const char* firmware_version, const char* role_lbl);
 
