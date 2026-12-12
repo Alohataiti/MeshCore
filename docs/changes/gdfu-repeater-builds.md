@@ -15,6 +15,13 @@
 
 Артефакты складываются в `out/gdfu/` (gitignored).
 
+## CI
+
+Workflow `.github/workflows/gdfu-repeater-build.yml` запускается на тег `repeater-*`
+(и вручную). Он собирает T114/ProMicro для профилей 1/2, кладёт ZIP в артефакты
+workflow и прикрепляет их к релизу тега. Клон GDFU-загрузчика кэшируется по
+закреплённому коммиту.
+
 ## Сборка
 
 ```bash

@@ -1,0 +1,58 @@
+name: Build GDFU Repeater Packages
+
+permissions:
+  contents: write
+
+on:
+  push:
+    tags:
+      - 'repeater-*'
+  workflow_dispatch:
+
+jobs:
+  gdfu:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Repo
+        uses: actions/checkout@v6
+
+      - name: Setup Build Environment
+        uses: ./.github/actions/setup-build-environment
+
+      - name: Install ARM Toolchain And Packaging Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+          pip install intelhex adafruit-nrfutil
+
+      - name: Cache GDFU Bootloader
+        uses: actions/cache@v5
+        with:
+          path: .cache/gdfu-bootloader
+          key: gdfu-bl-a52af25d68cca4ab569eb704ded8ed7eb69134ae
+
+      - name: Build OTA And GDFU Packages
+        env:
+          BOARDS: "t114 promicro"
+          PROFILES: "1 2"
+        run: tools/build-gdfu-migration.sh
+
+      - name: Upload Packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdfu-repeater-packages
+          path: out/gdfu/*.zip
+
+      - name: Attach Packages To Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          for i in $(seq 1 30); do
+            if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 20
+          done
+          gh release upload "$TAG" out/gdfu/*.zip -R "$GITHUB_REPOSITORY" --clobber
