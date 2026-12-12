@@ -136,6 +136,7 @@ public:
   void toggleBuzzer();
   bool getGPSState();
   void toggleGPS();
+  void triggerGPS();
 
 
   // from AbstractUITask

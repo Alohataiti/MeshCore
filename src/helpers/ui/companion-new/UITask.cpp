@@ -401,7 +401,7 @@ public:
       case SettingsPage::CHAT:    return 6;
       case SettingsPage::DISP:    return 4 + extraCount(UI_FOLDER_DISPLAY);
       case SettingsPage::COMMS:   return 5 + extraCount(UI_FOLDER_CONNECTION);
-      case SettingsPage::SYSTEM:  return 5;
+      case SettingsPage::SYSTEM:  return 6;
       case SettingsPage::CODECS:  return 5;
     }
     return 0;
@@ -447,6 +447,11 @@ public:
 #endif
       }
       if (i == 2) return !AdcCalibration::supported(board);
+      if (i == 5) {
+#if ENV_INCLUDE_GPS != 1
+        return true;
+#endif
+      }
     }
     return false;
   }
@@ -490,6 +495,7 @@ public:
       if (i == 2) return _TR("Batt Cal", "Калибр. АКБ");
       if (i == 3) return _TR("Shutdown", "Откл. по АКБ");
       if (i == 4) return _TR("Codecs >", "Кодеки >");
+      if (i == 5) return "GPS";
     } else if (page == SettingsPage::CODECS) {
       if (i == 1) return "MCOtxt";
       if (i == 2) return "MCMP";
@@ -614,6 +620,9 @@ public:
         }
       } else if (i == 4) {
         snprintf(val, val_len, ">");
+      } else if (i == 5 && _node_prefs) {
+        snprintf(val, val_len, "%s", _node_prefs->getGpsPrefs()->isGpsEnabled()
+                 ? _TR("On", "Вкл") : _TR("Off", "Выкл"));
       }
       return true;
     }
@@ -777,6 +786,10 @@ public:
         _settings_page = SettingsPage::CODECS;
         _settings_sel = 1;
         _settings_scroll = 0;
+      } else if (i == 5 && _node_prefs && _sensors != NULL) {
+        bool en = _node_prefs->getGpsPrefs()->isGpsEnabled();
+        _node_prefs->getGpsPrefs()->setGpsEnabled(*_sensors, !en);
+        the_mesh.savePrefs();
       }
     } else if (page == SettingsPage::CODECS) {
       if (i == 1) the_mesh.setMCOtxtEnabled(!the_mesh.isMCOtxtEnabled());
@@ -1150,17 +1163,19 @@ public:
         display.setColor(UIColor::primary_txt);
         sprintf(buf, "%d", nmea->satellitesCount());
         display.drawTextRightAlign(display.width()-1, y, buf);
-        y += line_h;
-        display.drawTextLeftAlign(0, y, _TR("pos", "коорд"));
-        display.setColor(UIColor::primary_txt);
-        sprintf(buf, "%.4f %.4f",
-          nmea->getLatitude()/1000000., nmea->getLongitude()/1000000.);
-        display.drawTextRightAlign(display.width()-1, y, buf);
-        y += line_h;
-        display.drawTextLeftAlign(0, y, _TR("alt", "выс"));
-        display.setColor(UIColor::primary_txt);
-        sprintf(buf, "%.2f", nmea->getAltitude()/1000.);
-        display.drawTextRightAlign(display.width()-1, y, buf);
+        if (nmea->isValid()) {
+          y += line_h;
+          display.drawTextLeftAlign(0, y, _TR("pos", "коорд"));
+          display.setColor(UIColor::primary_txt);
+          sprintf(buf, "%.4f %.4f",
+            nmea->getLatitude()/1000000., nmea->getLongitude()/1000000.);
+          display.drawTextRightAlign(display.width()-1, y, buf);
+          y += line_h;
+          display.drawTextLeftAlign(0, y, _TR("alt", "выс"));
+          display.setColor(UIColor::primary_txt);
+          sprintf(buf, "%.2f", nmea->getAltitude()/1000.);
+          display.drawTextRightAlign(display.width()-1, y, buf);
+        }
       }
 #endif
 #if UI_SENSORS_PAGE == 1
@@ -1675,7 +1690,7 @@ public:
     }
 #if ENV_INCLUDE_GPS == 1
     if (c == KEY_ENTER && _page == HomePage::GPS) {
-      _task->toggleGPS();
+      _task->triggerGPS();
       return true;
     }
 #endif
@@ -2615,6 +2630,15 @@ void UITask::toggleGPS() {
       }
     }
   }
+}
+
+void UITask::triggerGPS() {
+  LocationProvider* location = (_sensors != NULL) ? _sensors->getLocationProvider() : NULL;
+  if (location != NULL && !(location->hasHardwareEnableState() && !location->isHardwareEnabled())
+      && location->startOnce()) {
+    notify(UIEventType::ack);
+  }
+  _next_refresh = 0;
 }
 
 void UITask::toggleBuzzer() {
