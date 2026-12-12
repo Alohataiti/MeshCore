@@ -20,3 +20,4 @@ platformio.local.ini
 .claude/
 watch-hotfix.bat
 watch-hotfix.ps1
+.cache/
