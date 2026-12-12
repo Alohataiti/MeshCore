@@ -1,4 +1,8 @@
 #include "SensorMesh.h"
+#ifdef DISPLAY_CLASS
+  UITask ui_task(&board, &display);
+#endif
+
 #include <helpers/LowBatteryGuard.h>
 
 class MyMesh : public SensorMesh {

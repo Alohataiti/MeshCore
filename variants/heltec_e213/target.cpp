@@ -20,7 +20,6 @@ SensorManager sensors;
 #ifdef DISPLAY_CLASS
 DISPLAY_CLASS display(&board.periph_power);
 #ifdef UI_SERVER
-  UITask ui_task(&board, &display);
 #endif
 MomentaryButton user_btn(PIN_USER_BTN, 1000, true);
 #endif

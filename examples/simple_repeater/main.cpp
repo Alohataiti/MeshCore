@@ -3,6 +3,10 @@
 #include <helpers/LowBatteryGuard.h>
 
 #include "MyMesh.h"
+#ifdef DISPLAY_CLASS
+  UITask ui_task(&board, &display);
+#endif
+
 
 #ifdef ETHERNET_ENABLED
   #define ETHERNET_CLI_BANNER "MeshCore Repeater CLI"
