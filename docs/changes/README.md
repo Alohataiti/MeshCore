@@ -4,6 +4,7 @@
 
 | Файл | Область | Краткое описание |
 |------|---------|-----------------|
+| [upstream-1.19-ui-gaps.md](upstream-1.19-ui-gaps.md) | `src/helpers/ui/companion-new/` | Что из UI 1.19 не портировано: блокировка, 128×64, RTC guard, настройки |
 | [upstream-1.19.md](upstream-1.19.md) | `src/helpers/ui/`, `MyMesh.*`, `NodePrefs` | Переход на апстрим 1.19.0: UI-архитектура, MeshEventListener, GPS, безопасность |
 | [cyrillic-support.md](cyrillic-support.md) | `src/helpers/ui/`, `variants/*/platformio.ini` | Поддержка кириллицы через `-D CYRILLIC_SUPPORT=1` для всех GFX-дисплеев |
 | [ui-task.md](ui-task.md) | `examples/companion_radio/ui-new/UITask.cpp` | Адаптивная раскладка HomeScreen + переработка MsgPreview |
