@@ -157,11 +157,8 @@ public:
   uint8_t ui_auto_off_keep_msgs = 1;
   uint8_t ui_max_partial = EINK_MAX_PARTIAL_REFRESH;
   uint8_t ui_nd_name = 1;
-#ifdef PIN_GPS_SWITCH
+  // 1 = long press on the GPS page triggers one measurement, 0 = toggles GPS on/off
   uint8_t ui_gps_action = 1;
-#else
-  uint8_t ui_gps_action = 0;
-#endif
 #endif
 
 private:

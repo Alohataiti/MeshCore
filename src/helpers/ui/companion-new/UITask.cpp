@@ -401,7 +401,7 @@ public:
       case SettingsPage::CHAT:    return 6;
       case SettingsPage::DISP:    return 4 + extraCount(UI_FOLDER_DISPLAY);
       case SettingsPage::COMMS:   return 5 + extraCount(UI_FOLDER_CONNECTION);
-      case SettingsPage::SYSTEM:  return 6;
+      case SettingsPage::SYSTEM:  return 7;
       case SettingsPage::CODECS:  return 5;
     }
     return 0;
@@ -447,7 +447,7 @@ public:
 #endif
       }
       if (i == 2) return !AdcCalibration::supported(board);
-      if (i == 5) {
+      if (i == 5 || i == 6) {
 #if ENV_INCLUDE_GPS != 1
         return true;
 #endif
@@ -496,6 +496,7 @@ public:
       if (i == 3) return _TR("Shutdown", "Откл. по АКБ");
       if (i == 4) return _TR("Codecs >", "Кодеки >");
       if (i == 5) return "GPS";
+      if (i == 6) return _TR("GPS button", "Кнопка GPS");
     } else if (page == SettingsPage::CODECS) {
       if (i == 1) return "MCOtxt";
       if (i == 2) return "MCMP";
@@ -623,6 +624,9 @@ public:
       } else if (i == 5 && _node_prefs) {
         snprintf(val, val_len, "%s", _node_prefs->getGpsPrefs()->isGpsEnabled()
                  ? _TR("On", "Вкл") : _TR("Off", "Выкл"));
+      } else if (i == 6 && _node_prefs) {
+        snprintf(val, val_len, "%s", _node_prefs->ui_gps_action
+                 ? _TR("Once", "Замер") : _TR("Toggle", "Вкл-выкл"));
       }
       return true;
     }
@@ -789,6 +793,9 @@ public:
       } else if (i == 5 && _node_prefs && _sensors != NULL) {
         bool en = _node_prefs->getGpsPrefs()->isGpsEnabled();
         _node_prefs->getGpsPrefs()->setGpsEnabled(*_sensors, !en);
+        the_mesh.savePrefs();
+      } else if (i == 6 && _node_prefs) {
+        _node_prefs->ui_gps_action = _node_prefs->ui_gps_action ? 0 : 1;
         the_mesh.savePrefs();
       }
     } else if (page == SettingsPage::CODECS) {
@@ -1717,7 +1724,8 @@ public:
     }
 #if ENV_INCLUDE_GPS == 1
     if (c == KEY_ENTER && _page == HomePage::GPS) {
-      _task->triggerGPS();
+      if (_node_prefs != NULL && _node_prefs->ui_gps_action == 0) _task->toggleGPS();
+      else _task->triggerGPS();
       return true;
     }
 #endif
