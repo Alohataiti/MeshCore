@@ -21,3 +21,4 @@ platformio.local.ini
 watch-hotfix.bat
 watch-hotfix.ps1
 .cache/
+artifacts/
