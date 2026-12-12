@@ -4,6 +4,7 @@
 
 | Файл | Область | Краткое описание |
 |------|---------|-----------------|
+| [nrf52-gdfu-ota.md](nrf52-gdfu-ota.md) | `src/helpers/NRF52Board.cpp` | GDFU OTA: ребут в загрузчик и target_id по `start ota` (порт upstream 25f9f38e) |
 | [build-minimal-set.md](build-minimal-set.md) | `tools/build-minimal.sh` | 16 архитектурных представителей для быстрой проверки сборок |
 | [ux-1.19-decisions.md](ux-1.19-decisions.md) | `src/helpers/ui/companion-new/` | UX-решения: CLOCK остаётся главным, lock только на джойстиках, GPS-замер |
 | [upstream-1.19-ui-gaps.md](upstream-1.19-ui-gaps.md) | `src/helpers/ui/companion-new/` | Что из UI 1.19 не портировано: блокировка, 128×64, RTC guard, настройки |
