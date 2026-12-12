@@ -15,6 +15,7 @@
     #include <helpers/ui/SH1106Display.h>
   #endif
   #include <helpers/ui/MomentaryButton.h>
+  #include <UITask.h>
 #endif
 #include <helpers/sensors/EnvironmentSensorManager.h>
 

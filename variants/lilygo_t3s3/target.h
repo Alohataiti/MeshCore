@@ -25,6 +25,7 @@
     #include <helpers/ui/SSD1306Display.h>
   #endif
   #include <helpers/ui/MomentaryButton.h>
+  #include <UITask.h>
 #endif
 
 

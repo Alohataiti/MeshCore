@@ -49,7 +49,7 @@ TsSyncResult TimeSyncHelper::trySync(mesh::RTCClock* rtc, SensorManager* sensors
   // prefer GPS re-sync if available
   if (sensors) {
     LocationProvider* gps = sensors->getLocationProvider();
-    if (gps && gps->isEnabled() && gps->isValid()) {
+    if (gps && gps->isActive() && gps->isValid()) {
       gps->syncTime();
       MESH_DEBUG_PRINTLN("TimeSync: GPS re-sync (quorum drift %ld s)", (long)adj);
       return TsSyncResult::GPS;

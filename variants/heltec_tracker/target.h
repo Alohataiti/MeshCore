@@ -22,10 +22,10 @@
 #ifdef DISPLAY_CLASS
   #include <helpers/ui/ST7735Display.h>
   #include <helpers/ui/MomentaryButton.h>
+  #include <UITask.h>
 #endif
 
 class HWTSensorManager : public SensorManager {
-  bool gps_active = false;
   LocationProvider * _location;
 
   void start_gps();

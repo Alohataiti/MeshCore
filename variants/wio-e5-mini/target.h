@@ -20,6 +20,7 @@
 #include <helpers/SensorManager.h>
 #ifdef DISPLAY_CLASS
   #include <helpers/ui/NullDisplayDriver.h>
+  #include <UITask.h>
 #endif
 
 #include <BME280I2C.h>

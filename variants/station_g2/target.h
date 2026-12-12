@@ -22,6 +22,7 @@
 #ifdef DISPLAY_CLASS
   #include <helpers/ui/SH1106Display.h>
   #include <helpers/ui/MomentaryButton.h>
+  #include <UITask.h>
 #endif
 
 extern StationG2Board board;

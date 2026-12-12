@@ -9,8 +9,8 @@
 
 class PromicroBoard : public NRF52BoardDCDC {
 protected:
-  uint8_t btn_prev_state;
   float adc_mult = ADC_MULTIPLIER;
+  uint8_t btn_prev_state = HIGH;
 #ifdef NRF52_POWER_MANAGEMENT
   void initiateShutdown(uint8_t reason) override;
   void onShutdownMilliVoltsChanged(uint16_t mv) override;
@@ -51,16 +51,5 @@ public:
 
   const char* getManufacturerName() const override {
     return "ProMicro DIY";
-  }
-
-  int buttonStateChanged() {
-    #ifdef BUTTON_PIN
-      uint8_t v = digitalRead(BUTTON_PIN);
-      if (v != btn_prev_state) {
-        btn_prev_state = v;
-        return (v == LOW) ? 1 : -1;
-      }
-    #endif
-      return 0;
   }
 };

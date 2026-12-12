@@ -62,10 +62,16 @@ class GxEPDDisplay : public DisplayDriver {
   CRC32 display_crc;
   int last_display_crc_value = 0;
   uint8_t _partial_refresh_count = 0;
-  uint32_t _last_full_refresh = 0;   // millis() of the last full refresh (deghost timer)
+  uint32_t _last_full_refresh = 0;
   bool _pending_full_refresh = false;
   bool _suppress_full_refresh = false;
-
+  bool _force_full_refresh = false;
+  int _max_partial_refresh = 0;
+  void (*_busy_hook)() = NULL;
+  static void busyCallback(const void* self) {
+    ((const GxEPDDisplay*)self)->_busy_hook();
+    delay(1);
+  }
 #if defined(WITH_ASYNC_EINK)
   enum class RefreshState : uint8_t { Idle, Refreshing, PoweringOff };
   RefreshState _refresh_state = RefreshState::Idle;
@@ -111,8 +117,13 @@ public:
   void waitRefreshIdle(uint32_t max_ms = 12000) override;
 #endif
   bool isOn() override { return _isOn; }
+  void setBusyHook(void (*hook)()) override { _busy_hook = hook; }
   void turnOn() override;
-  void turnOff() override;
+  void turnOn(int max_partial) override;
+  void turnOff(bool blank) override;
+  void turnOff() override { turnOff(false); }
+  virtual void blankScreen();
+  virtual void setMaxPartialRefresh(int count) {_max_partial_refresh = count; }
   void clear() override;
   void startFrame(ColorVal bkg = UIColor::window_bkg) override;
   void setTextSize(int sz) override;
@@ -122,6 +133,7 @@ public:
   void fillRect(int x, int y, int w, int h) override;
   void drawRect(int x, int y, int w, int h) override;
   void drawXbm(int x, int y, const uint8_t* bits, int w, int h) override;
+  void drawSleepIcon();
   uint16_t getTextWidth(const char* str) override;
   void endFrame() override;
 };

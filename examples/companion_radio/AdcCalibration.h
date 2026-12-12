@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include <MeshCore.h>
 #include <helpers/BatteryPack.h>
-#include <helpers/NodePrefs.h>
+#include <helpers/CompanionNodePrefs.h>
 #include "UILang.h"
 
 // Battery-ADC calibration from the device menu (Settings → Cal ADC).

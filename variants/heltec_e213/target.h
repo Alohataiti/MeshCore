@@ -26,6 +26,7 @@
   #include <helpers/ui/E213Display.h>
 #endif
 #include <helpers/ui/MomentaryButton.h>
+#include <UITask.h>
 #endif
 
 extern HeltecE213Board board;

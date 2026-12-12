@@ -27,6 +27,7 @@
   #if defined(PIN_USER_BTN_ANA)
   extern MomentaryButton analog_btn;
   #endif
+  #include <UITask.h>
 #endif
 
 extern RAK3401Board board;

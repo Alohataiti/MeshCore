@@ -19,6 +19,7 @@ protected:
   uint8_t _font_size = 1;     // current text size; used for baseline offset and word-wrap metrics
   int _cursor_y_raw = 0;      // logical y before GFXfont baseline shift; tracks line position in printWordWrap
 #endif
+  void setLogicalSize(int w, int h) { _w = w; _h = h; }
 public:
   //enum Color { DARK=0, LIGHT, RED, GREEN, BLUE, YELLOW, ORANGE }; // on b/w screen, colors will be !=0 synonym of light
 
@@ -26,7 +27,6 @@ public:
   int height() const { return _h; }
 
   virtual void setRotation(uint8_t r) {}
-  virtual void forceFullRefresh() {}       // force full eInk refresh on next frame
   virtual void fullRefreshAndHibernate() {} // full refresh + hibernate for clean shutdown
   // Line pitch in pixels for the given text size: cell height + inter-line gap.
   virtual int getLineH(int sz) const { return 8 * sz + 3; }
@@ -48,8 +48,12 @@ public:
   virtual void waitRefreshIdle(uint32_t max_ms = 12000) { (void)max_ms; }
 #endif
   virtual bool isOn() = 0;
+  virtual void forceFullRefresh() {} // next refresh will be full for eink
+  virtual void setBusyHook(void (*hook)()) {} // eink: hook is called repeatedly while waiting for panel refresh
   virtual void turnOn() = 0;
+  virtual void turnOn(int max_partial) { turnOn(); }
   virtual void turnOff() = 0;
+  virtual void turnOff(bool blank) { turnOff(); }
   virtual void clear() = 0;
   virtual void startFrame(ColorVal bkg = UIColor::window_bkg) = 0;
   virtual void setTextSize(int sz) = 0;

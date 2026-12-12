@@ -26,7 +26,7 @@ This fork extends MeshCore's **companion radio** firmware with features for real
 | `_companion_radio_usb` | USB only (kept from upstream) | ESP32 / NRF52 |
 | `_companion_radio_wifi` | WiFi only (kept from upstream) | ESP32 / ESP32-S3 |
 
-Pre-built binaries are attached to each [release tag](../../releases). Step-by-step flashing guide (RU): [docs/flashing.md](docs/flashing.md). User guide (RU): [docs/SOUTH_EDITION 1.18.0b UserGuide.md](<docs/SOUTH_EDITION 1.18.0b UserGuide.md>).
+Pre-built binaries are attached to each [release tag](../../releases). Step-by-step flashing guide (RU): [docs/flashing.md](docs/flashing.md). User guide (RU): [docs/SOUTH_EDITION 1.19.0b UserGuide.md](<docs/SOUTH_EDITION 1.19.0b UserGuide.md>).
 
 ## Resources
 
@@ -75,6 +75,7 @@ For developers:
 
 - Install [PlatformIO](https://docs.platformio.org) in [Visual Studio Code](https://code.visualstudio.com).
 - Clone and open the MeshCore repository in Visual Studio Code.
+- For the LilyGO T3 STM32, see the [board build and flashing guide](./variants/lilygo_t3_stm32/README.md).
 - See the example applications you can modify and run:
   - [Companion Radio](./examples/companion_radio) - For use with an external chat app, over BLE, USB or Wi-Fi.
   - [KISS Modem](./examples/kiss_modem) - Serial KISS protocol bridge for host applications. ([protocol docs](./docs/kiss_modem_protocol.md))

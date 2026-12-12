@@ -25,10 +25,10 @@
 #include <helpers/ExternalWatchdogManager.h>
 #ifdef DISPLAY_CLASS
   #include <helpers/ui/ST7789Display.h>
+  #include <UITask.h>
 #endif
 
 class SolarSensorManager : public SensorManager {
-  bool gps_active = false;
   bool gps_detected = false;
   LocationProvider* _location;
 

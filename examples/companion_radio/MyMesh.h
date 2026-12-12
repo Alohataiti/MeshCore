@@ -7,14 +7,14 @@
 #define FIRMWARE_VER_CODE 14
 
 #ifndef FIRMWARE_BUILD_DATE
-#define FIRMWARE_BUILD_DATE "15 Oct 2026"
+#define FIRMWARE_BUILD_DATE "3 Dec 2026"
 #endif
 
 #ifndef FIRMWARE_VERSION
   #ifdef GIT_COMMIT
-    #define FIRMWARE_VERSION "v1.18.0-" GIT_COMMIT
+    #define FIRMWARE_VERSION "v1.19.0b1-" GIT_COMMIT
   #else
-    #define FIRMWARE_VERSION "v1.18.0"
+    #define FIRMWARE_VERSION "v1.19.0b1"
   #endif
 #endif
 
@@ -27,7 +27,7 @@
 #endif
 
 #include "DataStore.h"
-#include "NodePrefs.h"
+#include <helpers/CompanionNodePrefs.h>
 
 #ifdef WITH_COMMS_SWITCHING
   #include "WifiPrefs.h"
@@ -93,6 +93,7 @@
 
 #include <helpers/BaseChatMesh.h>
 #include <helpers/TransportKeyStore.h>
+#include <helpers/MeshEventListener.h>
 
 #ifdef WITH_COMPANION_CLI
 #include <helpers/CommonCLI.h>
@@ -105,10 +106,6 @@
 #define REQ_TYPE_GET_STATUS             0x01 // same as _GET_STATS
 #define REQ_TYPE_KEEP_ALIVE             0x02
 #define REQ_TYPE_GET_TELEMETRY_DATA     0x03
-
-// Copied from simple_repeater
-#define CTL_TYPE_NODE_DISCOVER_REQ      0x80
-#define CTL_TYPE_NODE_DISCOVER_RESP     0x90
 
 struct AdvertPath {
   uint8_t pubkey_prefix[7];
@@ -132,37 +129,11 @@ public:
   };
 
 
-  class Listener {
-    public:
-      virtual void onMessageRecv(mesh::Packet *pkt, const ContactInfo &from, uint8_t txt_type, uint32_t sender_timestamp, const char* text) = 0;
-      virtual void onChannelMessageRecv(mesh::Packet *pkt, ChannelDetails& channel_details, const char* text) = 0;
-      virtual void onQueueSizeChanged(int msgcount) = 0;
-      virtual void onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path_len, const uint8_t* path) { }
-      virtual void onControlDataRecv(const mesh::Packet* pkt) { }
-      virtual void onChannelDataRecv(mesh::Packet *pkt, const mesh::GroupChannel &channel, uint16_t data_type,
-                                     const uint8_t *data, size_t data_len) { }
-      virtual void onACKRecv(uint32_t ack_crc) { }
-      virtual uint8_t onUnhandledRequest(const ContactInfo &contact, uint32_t sender_timestamp, const uint8_t *data,
-                                         uint8_t len, uint8_t *reply) { return 0; /* unknown request type */ }
-      virtual bool onUnhandledResponse(const ContactInfo &from, uint32_t tag, const uint8_t* data, uint8_t len) { return false; /* not handled */ }
-      virtual void onTraceRecv(mesh::Packet *pkt, uint32_t tag, uint32_t auth_code, uint8_t flags,
-                               const uint8_t *path_snrs, const uint8_t *path_hashes, uint8_t path_len) { }
-      virtual void onRawDataRecv(mesh::Packet *pkt) { }
-      // A chat line ready for a display: text after compatibility transforms,
-      // a decoded or placeholder line for binary channel data, a CLI reply
-      // mirrored to a channel. `hops` is the hop count (0xFF = direct).
-      virtual void onShowMessage(uint8_t hops, const char* chat_name, const char* text, int msgcount, bool is_pm) { }
-      virtual void onMessageSent(const char* to_name, const char* text, bool is_pm, bool is_room) { }
-      virtual void onAppConnection(bool connected) { }   // polled from loop()
-      virtual void onStatusChanged() { }   // node state shown on screen changed (time source, ...)
-      virtual ~Listener() { }
-  };
-
   MyMesh(mesh::Radio &radio, mesh::RNG &rng, mesh::RTCClock &rtc, SimpleMeshTables &tables, DataStore& store);
 
   void begin();
   void startInterface(BaseSerialInterface &serial);
-  void setListener(Listener* listener) { _listener = listener; }
+  void setListener(MeshEventListener* listener) { _listener = listener; }
 
   const char *getNodeName();
   NodePrefs *getNodePrefs();
@@ -172,11 +143,17 @@ public:
   void loop();
   void handleCmdFrame(size_t len);
   bool advert();
-  void enterCLIRescue();
+  int getRecentlyHeard(AdvertPath dest[], int max_num);
   void exitCLIRescue();
   bool isCLIRescue() const { return _cli_rescue; }
 
-  int  getRecentlyHeard(AdvertPath dest[], int max_num);
+  void enterCLIRescue() override;
+  void savePrefs() override {
+    _prefs.node_lat = sensors.node_lat;
+    _prefs.node_lon = sensors.node_lon;
+    _store->savePrefs(_prefs);
+    _prefs.clearDirty();
+  }
 
 #if defined(DISPLAY_CLASS) && !(defined(UI_NO_DISCOVER_SCREEN) && (UI_NO_DISCOVER_SCREEN + 0 != 0))
 #endif
@@ -271,12 +248,6 @@ protected:
   }
 
 public:
-  void savePrefs() {
-    _prefs.node_lat = sensors.node_lat;
-    _prefs.node_lon = sensors.node_lon;
-    _store->savePrefs(_prefs);
-    _prefs.clearDirty();
-  }
   void deferSavePrefs();   // schedule flash write to happen outside of BLE connection
 
 #ifdef WITH_COMPANION_CLI
@@ -388,12 +359,13 @@ public:
 
 #if ENV_INCLUDE_GPS == 1
   void applyGpsPrefs() {
-    sensors.setSettingValue("gps", _prefs.gps_enabled ? "1" : "0");
-    if (_prefs.gps_interval > 0) {
-      char interval_str[12];  // Max: 24 hours = 86400 seconds (5 digits + null)
-      sprintf(interval_str, "%u", _prefs.gps_interval);
-      sensors.setSettingValue("gps_interval", interval_str);
+    if (_prefs.gps_interval > 0 &&
+        sensors.getSettingByKey("gps_interval") != nullptr) {
+      char interval[11];
+      snprintf(interval, sizeof(interval), "%lu", (unsigned long)_prefs.gps_interval);
+      sensors.setSettingValue("gps_interval", interval);
     }
+    _prefs.getGpsPrefs()->apply(sensors);
   }
 #endif
 
@@ -446,7 +418,7 @@ private:
   uint32_t pending_telemetry, pending_discovery;   // pending _TELEMETRY_REQ
   uint32_t pending_req;   // pending _BINARY_REQ
   BaseSerialInterface *_serial;
-  Listener* _listener;
+  MeshEventListener* _listener;
 
   ContactsIterator _iter;
   uint32_t _iter_filter_since;

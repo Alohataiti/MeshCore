@@ -26,6 +26,7 @@
   #include <helpers/ui/E290Display.h>
 #endif
 #include <helpers/ui/MomentaryButton.h>
+#include <UITask.h>
 #endif
 
 extern HeltecE290Board board;

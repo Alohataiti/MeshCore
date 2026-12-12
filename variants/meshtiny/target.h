@@ -21,6 +21,7 @@
 #ifdef DISPLAY_CLASS
 #include <helpers/ui/MomentaryButton.h>
 #include <helpers/ui/SSD1306Display.h>
+#include <UITask.h>
 #endif
 #include <helpers/sensors/EnvironmentSensorManager.h>
 

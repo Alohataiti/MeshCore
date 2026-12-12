@@ -23,8 +23,13 @@ extern R1NeoBoard board;
 extern WRAPPER_CLASS radio_driver;
 extern AutoDiscoverRTCClock rtc_clock;
 extern EnvironmentSensorManager sensors;
+
+#ifdef DISPLAY_CLASS
+#include <UITask.h>
+
 extern DISPLAY_CLASS display;
 extern MomentaryButton user_btn;
+#endif
 
 bool radio_init();
 mesh::LocalIdentity radio_new_identity();

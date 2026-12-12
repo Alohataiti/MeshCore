@@ -11,6 +11,7 @@
 #include <helpers/sensors/LocationProvider.h>
 #ifdef DISPLAY_CLASS
   #include "NullDisplayDriver.h"
+  #include <UITask.h>
 #endif
 
 extern ThinkNodeM7Board board;

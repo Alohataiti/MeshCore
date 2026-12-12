@@ -12,6 +12,7 @@
 #ifdef DISPLAY_CLASS
   #include <helpers/ui/ST7789Display.h>
   #include <helpers/ui/MomentaryButton.h>
+  #include <UITask.h>
 #endif
 
 extern ThinkNodeM9Board board;

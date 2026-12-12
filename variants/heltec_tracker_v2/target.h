@@ -22,6 +22,7 @@
 #ifdef DISPLAY_CLASS
   #include <helpers/ui/ST7735Display.h>
   #include <helpers/ui/MomentaryButton.h>
+  #include <UITask.h>
 #endif
 
 extern HeltecTrackerV2Board board;

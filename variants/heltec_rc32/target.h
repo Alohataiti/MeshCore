@@ -18,6 +18,7 @@
 #else
 #include <helpers/ui/NullDisplayDriver.h>
 #endif
+#include <UITask.h>
 #endif
 
 extern HeltecRC32Board board;

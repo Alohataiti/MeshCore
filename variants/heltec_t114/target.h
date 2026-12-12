@@ -27,6 +27,7 @@
 #else
 #include "helpers/ui/NullDisplayDriver.h"
 #endif
+#include <UITask.h>
 #endif
 
 extern T114Board board;

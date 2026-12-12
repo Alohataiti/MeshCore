@@ -13,6 +13,7 @@
 #ifdef DISPLAY_CLASS
 #include <helpers/ui/MomentaryButton.h>
 #include "helpers/ui/NullDisplayDriver.h"
+#include <UITask.h>
 #endif
 
 class TowerV2ExternalWatchdog : public ExternalWatchdogManager {

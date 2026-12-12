@@ -26,6 +26,7 @@
     #include <helpers/ui/ST7789LCDDisplay.h>
 #endif
   #include <helpers/ui/MomentaryButton.h>
+  #include <UITask.h>
 #endif
 
 extern HeltecV4Board board;

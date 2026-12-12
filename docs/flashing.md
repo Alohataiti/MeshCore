@@ -1,13 +1,13 @@
-# Прошивка south_edition (v1.18.0b1)
+# Прошивка south_edition (v1.19.0b1)
 
 Пошаговое руководство: какой файл выбрать, как прошить плату на ESP32, nRF52 и RP2040, что
 настроить после первого запуска и что делать, если прошивка не встала.
 
 Готовые файлы лежат в выпусках на GitHub:
 
-- компаньон — [companion-v1.18.0b1](https://github.com/Alohataiti/MeshCore/releases/tag/companion-v1.18.0b1);
-- репитер — [repeater-v1.18.0b1](https://github.com/Alohataiti/MeshCore/releases/tag/repeater-v1.18.0b1);
-- комнатный сервер — [room-server-v1.18.0b1](https://github.com/Alohataiti/MeshCore/releases/tag/room-server-v1.18.0b1).
+- компаньон — [companion-v1.19.0b1](https://github.com/Alohataiti/MeshCore/releases/tag/companion-v1.19.0b1);
+- репитер — [repeater-v1.19.0b1](https://github.com/Alohataiti/MeshCore/releases/tag/repeater-v1.19.0b1);
+- комнатный сервер — [room-server-v1.19.0b1](https://github.com/Alohataiti/MeshCore/releases/tag/room-server-v1.19.0b1).
 
 > Официальный веб-флешер MeshCore (flasher.meshcore.io) ставит прошивку основного проекта, а не эту
 > сборку. Файлы south_edition берите из выпусков выше и прошивайте способами, описанными ниже.
@@ -24,7 +24,7 @@
 
 ### Вариант компаньона
 
-Имя файла: `<Плата>_companion_radio_<вариант>-v1.18.0b1-<хэш>.<расширение>`.
+Имя файла: `<Плата>_companion_radio_<вариант>-v1.19.0b1-<хэш>.<расширение>`.
 
 | Вариант | Что внутри | Когда брать |
 |---|---|---|
@@ -73,7 +73,7 @@ Heltec V3, V4, WSL3, Wireless Paper, Wireless Tracker, Vision Master E213/E290, 
 
 ```bash
 pip install esptool
-esptool.py --chip auto --port COM10 --baud 921600 write_flash 0x0 Heltec_v3_companion_radio_ble-v1.18.0b1-31d7c07-merged.bin
+esptool.py --chip auto --port COM10 --baud 921600 write_flash 0x0 Heltec_v3_companion_radio_ble-v1.19.0b1-31d7c07-merged.bin
 ```
 
 - В esptool 5.x команда пишется через дефис: `esptool --port COM10 write-flash 0x0 …-merged.bin`.
@@ -113,7 +113,7 @@ pip install adafruit-nrfutil
 # перевести плату в загрузчик: открыть порт на скорости 1200
 python -c "import serial,time; s=serial.Serial('COM16',1200); s.close(); time.sleep(3)"
 # загрузчик может появиться на ДРУГОМ порту — проверьте список портов
-adafruit-nrfutil --verbose dfu serial -pkg Heltec_t114_companion_radio_ble-v1.18.0b1-31d7c07.zip -p COM9 -b 115200 --singlebank
+adafruit-nrfutil --verbose dfu serial -pkg Heltec_t114_companion_radio_ble-v1.19.0b1-31d7c07.zip -p COM9 -b 115200 --singlebank
 ```
 
 Признак успеха — строка `Device programmed.`
@@ -161,7 +161,7 @@ Radio) или командой `set radio …`. Работа на чужой ч�
 
 ## 7. Новые настройки этой сборки
 
-Полное описание экрана, меню и команд — в [руководстве пользователя](<SOUTH_EDITION 1.18.0b UserGuide.md>).
+Полное описание экрана, меню и команд — в [руководстве пользователя](<SOUTH_EDITION 1.19.0b UserGuide.md>).
 
 Команды вводятся в CLI приложения (раздел «Командная строка» / TerminalCLI), по USB в CLI Rescue
 (удержание кнопки в первые 8 секунд после включения) или удалённо по PIN.
@@ -212,7 +212,7 @@ get pwrmgt.bootreason       # почему узел перезагружался
 |---|---|---|
 | Авто | `auto` | спит между событиями; пока к USB подключён компьютер — не спит (по умолчанию) |
 | Выкл | `off` | без сна: максимальная отзывчивость, около 120 мА |
-| Мягкий (в v1.18.0b1 — «Эконом») | `conservative` | спит, только пока приложение не подключено |
+| Мягкий (в v1.19.0b1 — «Эконом») | `conservative` | спит, только пока приложение не подключено |
 | Макс | `aggressive` | как «Авто», но просыпается реже: экономнее, отклик чуть медленнее |
 
 В режимах связи WiFi и USB плата не спит ни в каком режиме.
