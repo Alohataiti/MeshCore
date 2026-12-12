@@ -37,6 +37,7 @@ extern EnvironmentSensorManager sensors;
 
 #ifdef DISPLAY_CLASS
 extern DISPLAY_CLASS display;
+extern UITask ui_task;
 extern MomentaryButton user_btn;
 #endif
 

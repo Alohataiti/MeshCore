@@ -5,5 +5,5 @@
   DISPLAY_CLASS display;
   MomentaryButton user_btn(PIN_USER_BTN, 1000, true);
 
-  UITask ui_task(&board);
+  // ui_task is created in examples/companion_radio/main.cpp for this fork
 #endif
