@@ -4,6 +4,7 @@
 
 | Файл | Область | Краткое описание |
 |------|---------|-----------------|
+| [build-minimal-set.md](build-minimal-set.md) | `tools/build-minimal.sh` | 16 архитектурных представителей для быстрой проверки сборок |
 | [ux-1.19-decisions.md](ux-1.19-decisions.md) | `src/helpers/ui/companion-new/` | UX-решения: CLOCK остаётся главным, lock только на джойстиках, GPS-замер |
 | [upstream-1.19-ui-gaps.md](upstream-1.19-ui-gaps.md) | `src/helpers/ui/companion-new/` | Что из UI 1.19 не портировано: блокировка, 128×64, RTC guard, настройки |
 | [upstream-1.19.md](upstream-1.19.md) | `src/helpers/ui/`, `MyMesh.*`, `NodePrefs` | Переход на апстрим 1.19.0: UI-архитектура, MeshEventListener, GPS, безопасность |
