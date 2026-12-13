@@ -4,6 +4,7 @@
 
 #include "MyMesh.h"
 #ifdef DISPLAY_CLASS
+  #include <UITask.h>
   UITask ui_task(&board, &display);
 #endif
 

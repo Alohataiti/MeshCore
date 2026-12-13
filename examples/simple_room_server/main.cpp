@@ -4,6 +4,7 @@
 
 #include "MyMesh.h"
 #ifdef DISPLAY_CLASS
+  #include <UITask.h>
   UITask ui_task(&board, &display);
 #endif
 
@@ -79,7 +80,7 @@ void setup() {
 
   fast_rng.begin(radio_driver.getRngSeed());
 
-#if defined(NRF52_PLATFORM)
+#if defined(NRF52_PLATFORM) || defined(STM32_PLATFORM)
   IdentityStore store(InternalFS, "");
 #elif defined(RP2040_PLATFORM)
   IdentityStore store(LittleFS, "/identity");
